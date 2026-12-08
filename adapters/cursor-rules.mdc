@@ -1,0 +1,54 @@
+---
+description: "Universal binary analysis, reverse engineering, disassembly, decompilation, executable format inspection (PE/ELF/Mach-O/DEX/WASM), cryptographic constant scanning, Z3 constraint modeling, Frida instrumentation, and firmware analysis workflow (binscope-re)."
+globs:
+  - "**/*.asm"
+  - "**/*.s"
+  - "**/*.S"
+  - "**/*.wat"
+  - "**/*.smali"
+  - "**/*.il"
+  - "**/*.idc"
+  - "**/*.c"
+  - "**/*.h"
+alwaysApply: false
+---
+
+# `binscope-re` — Cursor Binary Analysis Rule
+
+Apply this evidence-first engineering workflow whenever inspecting assembly, decompiled C/C++, WAT, Smali, IL, IDA/Ghidra scripts, or compiled binary artifacts.
+
+## 1. Script-First Triage Before Reading Raw Disassembly
+Execute deterministic scripts from the installed `binscope-re/scripts/` directory before manual code inspection:
+- Fingerprint unknown executables or containers:
+  `python scripts/bin_triage.py <target> --markdown`
+- Scan for cryptographic S-boxes, IVs, polynomials, key windows, and XOR/Base64 encodings:
+  `python scripts/crypto_scan.py <target> --entropy-keys --xor-scan --json`
+- Model validation predicates or verify MBA equivalences:
+  `python scripts/z3_solver_template.py --problem <constraints.py> --json`
+- Export bounded headless Ghidra JSON + summary Markdown:
+  `python scripts/ghidra_headless_dump.py --binary <target> --focus "<syms_or_addrs>" --top-decompile 20 --out analysis_work/ghidra.json`
+- Trace live runtime APIs with structured JSONL output:
+  `frida -f <target> -l scripts/frida_universal_hooks.js -o analysis_work/trace.jsonl`
+
+## 2. Progressive Reference Loading (Max 2 Modules)
+Load only the 1–2 `references/NN-*.md` files matching observed signals (read the `## Table of Contents` first):
+- `01-debugger-runtime-env.md` — `PEB`, `NtQueryInformationProcess`, `RDTSC`, `DR0-DR7`, VEH/SEH, TLS, `ptrace`
+- `02-crypto-decoding-smt.md` — Ciphers, hash constants, key/IV recovery, Z3 BitVec constraint modeling
+- `03-packers-protectors-unpacking.md` — High-entropy sections (`>7.0`), OEP capture, PE/IAT reconstruction
+- `04-virtualization-cfg-recovery.md` — Control-Flow Flattening (`OLLVM`), MBA reduction, bytecode-VM lifting
+- `05-disassembly-integrity-smc.md` — Disassembler desync, `#UD` handlers, CRC integrity checks, API hashing, SMC
+- `06-env-fingerprinting-state.md` — `CPUID`/SMBIOS/WMI probes, modal dialog and persistence state machines
+- `07-dynamic-emulation-auditing.md` — Debuggers, Frida/Pin/DynamoRIO, Unicorn/Qiling, `angr`, CFI/heap/fuzzing
+- `08-game-engine-native-runtime.md` — Unity IL2CPP/Mono, Unreal `GObjects`/`UWorld`, Source 2, WDM/WDF callbacks
+- `09-mobile-binary-analysis.md` — Android APK/DEX/JNI, iOS IPA/Mach-O/DSC/Swift, Hermes, Flutter AOT
+- `10-web-js-wasm-electron.md` — Webpack/Vite AST, `.js.map`, bytenode `.jsc`, Electron `app.asar`, `.wasm`
+- `11-modern-compiled-managed.md` — Go `.gopclntab`, Rust, .NET CLI/IL, JVM/Kotlin, `.pyc`/Cython
+- `12-firmware-embedded-isas.md` — Flash extraction, SquashFS/UBIFS/JFFS2, ARM/MIPS/RISC-V, SVD, QEMU
+- `13-headless-mcp-playbooks.md` — Ghidra Headless, IDAPython, Binja API, `r2pipe`, Frida RPC, REA MCP
+- `canonical-terminology.md` — Canonical systems-engineering vocabulary and evidence templates
+
+## 3. Hard Ground-Truth Invariants
+1. **Zero Fabricated Offsets:** Never guess VAs, RVAs, struct field offsets, or SSNs. Cite `(sha256_prefix8, image_base, VA/RVA or offset, source_tool)` or mark `UNVERIFIED`.
+2. **No Mental Bitwise/Crypto Math:** Always run Python for hex/XOR/endianness/CRC/RVA conversions and Z3 solving.
+3. **Static vs. Runtime Separation:** Static code proves structure; dynamic traces, emulation, or Z3 prove runtime outcomes.
+4. **Bounded Output & Context:** Write tool outputs `> 150` lines to `./analysis_work/` and query bounded slices. Partition final reports into **Observed**, **Inferred**, and **Unknown**.

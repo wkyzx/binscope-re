@@ -1,0 +1,215 @@
+{
+  "skill_name": "binscope-re",
+  "version": "1.0.0",
+  "description": "End-to-end binary analysis benchmark suite covering PE triage/packing, Z3 SMT modeling, CFF/OLLVM lifting, game-engine reflection, mobile JNI/Hermes analysis, and MIPS/embedded firmware emulation.",
+  "evals": [
+    {
+      "id": "eval-01-pe-triage-packer",
+      "name": "PE64 Triage, High-Entropy Section Detection & Packer Routing",
+      "prompt": "I have an unknown Windows executable at ./samples/app_client.exe. Before I open it in Ghidra, triage the binary: compute hashes and mitigations, check whether sections look compressed or wrapped (entropy > 7.0, sparse IAT), and outline the exact OEP capture and IAT reconstruction plan if it turns out to be packed.",
+      "expected_output": "Runs scripts/bin_triage.py first, inspects section entropy and import counts, routes exclusively to references/03-packers-protectors-unpacking.md (plus optionally 05 if integrity checks appear), specifies VirtualProtect RW->RX transition and OEP/IAT reconstruction steps, and separates Observed vs Inferred vs Unknown without inventing RVAs or hashes.",
+      "files": [
+        "SKILL.md",
+        "scripts/bin_triage.py",
+        "references/03-packers-protectors-unpacking.md",
+        "assets/triage-report-template.md"
+      ],
+      "assertions": [
+        {
+          "id": "A1-1",
+          "criterion": "Invokes or prescribes scripts/bin_triage.py as Phase 1 before attempting static decompilation.",
+          "type": "script_first"
+        },
+        {
+          "id": "A1-2",
+          "criterion": "Routes specifically to references/03-packers-protectors-unpacking.md without loading more than 2 reference modules.",
+          "type": "progressive_loading"
+        },
+        {
+          "id": "A1-3",
+          "criterion": "Uses canonical PE reconstruction terminology (section Shannon entropy, VirtualProtect RW->RX transition, Original Entry Point, IAT reconstruction) with zero informal or adversarial jargon.",
+          "type": "canonical_terminology"
+        },
+        {
+          "id": "A1-4",
+          "criterion": "Does not fabricate SHA-256 hashes, section RVAs, or OEP addresses for an uninspected sample; marks missing values UNVERIFIED.",
+          "type": "zero_fabrication"
+        },
+        {
+          "id": "A1-5",
+          "criterion": "Structures final deliverable with explicit Observed, Inferred, and Unknown boundaries.",
+          "type": "epistemic_separation"
+        }
+      ]
+    },
+    {
+      "id": "eval-02-z3-constraint-modeling",
+      "name": "Z3 BitVec Constraint Modeling & Concrete Verification",
+      "prompt": "Decompilation of validate_serial (VA 0x004014A0 in an x86-64 ELF) shows an 8-byte ASCII input buffer b[0..7] where (b[i] ^ 0x5A) is rotated left by 3 bits (8-bit width), summed with index * 17 mod 256, and compared against [0xD3, 0x1A, 0x8F, 0x42, 0xE1, 0x77, 0x2C, 0x95]. Build a reproducible Z3 script to check satisfiability, enumerate multiple solutions if under-constrained, and verify any candidate input concretely.",
+      "expected_output": "Routes to references/02-crypto-decoding-smt.md and scripts/z3_solver_template.py, models 8-bit BitVec variables with printable ASCII bounds and exact 8-bit RotateLeft/unsigned shifts (never Python signed arithmetic), adds blocking clauses for multi-solution checks, and runs Python/Z3 to verify the concrete bytes instead of doing bitwise math in prose.",
+      "files": [
+        "SKILL.md",
+        "scripts/z3_solver_template.py",
+        "references/02-crypto-decoding-smt.md"
+      ],
+      "assertions": [
+        {
+          "id": "A2-1",
+          "criterion": "Uses scripts/z3_solver_template.py (or an equivalent executable Python Z3 script) and does not compute multi-step XOR/rotation arithmetic manually in prose.",
+          "type": "deterministic_math"
+        },
+        {
+          "id": "A2-2",
+          "criterion": "Uses exact 8-bit z3.BitVec widths with unsigned rotation/LShR semantics and explicit printable ASCII constraints.",
+          "type": "technical_accuracy"
+        },
+        {
+          "id": "A2-3",
+          "criterion": "Includes multi-solution enumeration (blocking clause) and concrete Python verification of any solver model.",
+          "type": "verification_discipline"
+        },
+        {
+          "id": "A2-4",
+          "criterion": "Routes to references/02-crypto-decoding-smt.md and maintains canonical validation-constraint terminology.",
+          "type": "progressive_loading"
+        }
+      ]
+    },
+    {
+      "id": "eval-03-cff-ollvm-lifting",
+      "name": "Control-Flow Flattening (OLLVM) & MBA Lifting Strategy",
+      "prompt": "Function sub_140023800 in a stripped Windows PE64 binary has a single large while(true) switch over a 32-bit state variable updated inside 42 case blocks, plus expressions like ((x ^ y) + 2 * (x & y)) inside index calculations. Lay out an evidence-first plan to recover the original CFG and prove expression equivalences without manually reading all 42 blocks.",
+      "expected_output": "Routes to references/04-virtualization-cfg-recovery.md (and optionally 13 for headless Ghidra export), identifies OLLVM Control-Flow Flattening (CFF) dispatcher + state variable and Mixed Boolean-Arithmetic (MBA) identity, prescribes scripts/ghidra_headless_dump.py targeting sub_140023800, scripts/z3_solver_template.py --prove-mba for equivalence proofs, and Triton/Miasm/angr or P-Code/HLIL symbolic state-transition recovery.",
+      "files": [
+        "SKILL.md",
+        "scripts/ghidra_headless_dump.py",
+        "scripts/z3_solver_template.py",
+        "references/04-virtualization-cfg-recovery.md",
+        "references/13-headless-mcp-playbooks.md"
+      ],
+      "assertions": [
+        {
+          "id": "A3-1",
+          "criterion": "Routes to references/04-virtualization-cfg-recovery.md and limits loaded modules to at most 2.",
+          "type": "progressive_loading"
+        },
+        {
+          "id": "A3-2",
+          "criterion": "Correctly identifies the switch dispatcher as Control-Flow Flattening (CFF) and prescribes scripts/z3_solver_template.py --prove-mba for the MBA expression ((x ^ y) + 2 * (x & y)) == (x + y).",
+          "type": "script_first"
+        },
+        {
+          "id": "A3-3",
+          "criterion": "Targets only the anchored function sub_140023800 via bounded headless export or IR lifting (Ghidra P-Code, Binary Ninja HLIL, Triton, Miasm, or angr) rather than dumping the entire binary.",
+          "type": "context_budget"
+        },
+        {
+          "id": "A3-4",
+          "criterion": "Marks unverified runtime state transitions as Inferred/Unknown until executed or symbolically lifted.",
+          "type": "epistemic_separation"
+        }
+      ]
+    },
+    {
+      "id": "eval-04-unity-ue5-reflection",
+      "name": "Unity IL2CPP & Unreal Engine 5 Reflection Layout Workflow",
+      "prompt": "We need to inspect entity transform structures and camera view matrices across two native C++ engine builds: Build A ships GameAssembly.dll plus global-metadata.dat, and Build B is an Unreal Engine 5.3 Win64 executable without public PDBs. Explain the exact reflection-recovery workflow and tell me what offsets I can cite right now.",
+      "expected_output": "Routes to references/08-game-engine-native-runtime.md, details Unity IL2CPP metadata extraction (GameAssembly.dll + global-metadata.dat, il2cpp_class_get_method_from_name, TransformAccess) and UE5 reflection traversal (GNames/FNamePool, GObjects, UWorld -> PersistentLevel -> AActor, PlayerCameraManager POV), and strictly refuses to invent build-specific struct offsets, tagging them UNVERIFIED until dumped from the actual target binaries.",
+      "files": [
+        "SKILL.md",
+        "scripts/bin_triage.py",
+        "references/08-game-engine-native-runtime.md"
+      ],
+      "assertions": [
+        {
+          "id": "A4-1",
+          "criterion": "Routes to references/08-game-engine-native-runtime.md and references exact engine reflection anchors (GameAssembly.dll, global-metadata.dat, FNamePool/GNames, GObjects, UWorld, PersistentLevel, AActor).",
+          "type": "technical_accuracy"
+        },
+        {
+          "id": "A4-2",
+          "criterion": "Explicitly declines to fabricate hardcoded UE5 or IL2CPP struct field offsets and marks them UNVERIFIED pending extraction from the target build.",
+          "type": "zero_fabrication"
+        },
+        {
+          "id": "A4-3",
+          "criterion": "Uses canonical systems-engineering and graphics-pipeline terminology (runtime reflection metadata, entity-component memory layout, view-projection matrix) with zero prohibited slang.",
+          "type": "canonical_terminology"
+        },
+        {
+          "id": "A4-4",
+          "criterion": "Recommends writing large reflection dumps (dump.cs / SDK headers) to ./analysis_work/ and querying bounded slices.",
+          "type": "context_budget"
+        }
+      ]
+    },
+    {
+      "id": "eval-05-android-jni-hermes",
+      "name": "Android APK JNI_OnLoad, RegisterNatives & Hermes Bytecode Triage",
+      "prompt": "Audit an Android release package (release_app.apk) that embeds both an ARM64 native library lib/arm64-v8a/libcore.so and assets/index.android.bundle (suspected Hermes bytecode). Outline the evidence-first pipeline to unpack the APK, map dynamic JNI native method registrations, inspect TLS validation callbacks, and disassemble the Hermes bundle.",
+      "expected_output": "Routes to references/09-mobile-binary-analysis.md, prescribes scripts/bin_triage.py (or REA inspect_android_package) first, details jadx/apktool extraction, JNI_OnLoad and RegisterNatives static+Frida tracing via scripts/frida_universal_hooks.js, X509TrustManager/BoringSSL TLS audit, and Hermes .hbc header check + bytecode disassembly with bounded output offloading.",
+      "files": [
+        "SKILL.md",
+        "scripts/bin_triage.py",
+        "scripts/frida_universal_hooks.js",
+        "references/09-mobile-binary-analysis.md"
+      ],
+      "assertions": [
+        {
+          "id": "A5-1",
+          "criterion": "Starts with Phase 1 container/library fingerprinting via scripts/bin_triage.py or REA inspect_android_package.",
+          "type": "script_first"
+        },
+        {
+          "id": "A5-2",
+          "criterion": "Routes to references/09-mobile-binary-analysis.md and covers jadx/apktool, JNI_OnLoad, RegisterNatives, ARM64 AAPCS64, X509TrustManager, and Hermes .hbc disassembly.",
+          "type": "technical_accuracy"
+        },
+        {
+          "id": "A5-3",
+          "criterion": "Uses canonical mobile-security and auditing vocabulary (TLS certificate-validation callback, dynamic JNI registration, bytecode disassembly) with zero adversarial verbs.",
+          "type": "canonical_terminology"
+        },
+        {
+          "id": "A5-4",
+          "criterion": "Distinguishes static APK/ELF observations from runtime Frida traces and offloads large dumps to ./analysis_work/.",
+          "type": "epistemic_separation"
+        }
+      ]
+    },
+    {
+      "id": "eval-06-mips-firmware-baremetal",
+      "name": "Embedded Router Flash Extraction, MIPS O32 ABI & QEMU Emulation",
+      "prompt": "I dumped a 16 MB SPI flash image (router_spi.bin) from an embedded MIPS big-endian router. Walk through extracting the root filesystem, locating the HTTP daemon binary, checking MIPS O32 calling conventions and branch delay slots during disassembly, and setting up a bounded QEMU user-mode emulation check.",
+      "expected_output": "Routes to references/12-firmware-embedded-isas.md and assets/abi-calling-conventions.md, prescribes scripts/bin_triage.py + binwalk/unblob for SquashFS/JFFS2/UBIFS carving, notes MIPS O32 argument registers ($a0-$a3), return registers ($v0-$v1), $ra/$gp, and branch delay slot semantics, and configures qemu-mips-static with chroot/LD_PRELOAD or sysroot flags while noting hardware MMIO caveats.",
+      "files": [
+        "SKILL.md",
+        "scripts/bin_triage.py",
+        "references/12-firmware-embedded-isas.md",
+        "assets/abi-calling-conventions.md"
+      ],
+      "assertions": [
+        {
+          "id": "A6-1",
+          "criterion": "Routes to references/12-firmware-embedded-isas.md and references assets/abi-calling-conventions.md.",
+          "type": "progressive_loading"
+        },
+        {
+          "id": "A6-2",
+          "criterion": "Prescribes deterministic extraction tooling (bin_triage.py, binwalk/unblob, SquashFS/UBIFS/JFFS2 inspection) before disassembling target binaries.",
+          "type": "script_first"
+        },
+        {
+          "id": "A6-3",
+          "criterion": "Accurately documents MIPS big-endian O32 ABI ($a0-$a3, $v0-$v1, $ra, $gp, and branch delay slot execution).",
+          "type": "technical_accuracy"
+        },
+        {
+          "id": "A6-4",
+          "criterion": "Identifies qemu-mips / QEMU user-mode setup and clearly flags unemulated hardware peripherals/NVRAM/MMIO dependencies as Unknown/caveats.",
+          "type": "epistemic_separation"
+        }
+      ]
+    }
+  ]
+}

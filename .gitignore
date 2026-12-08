@@ -1,0 +1,44 @@
+# Python caches & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+env/
+
+# Analysis workspaces & temporary binary dumps
+analysis_work/
+eval_workspace/
+tmp_dumps/
+*.dmp
+*.mdmp
+*.core
+*.bin.out
+*.trace.jsonl
+
+# Disassembler & reverse-engineering project databases
+*.idb
+*.i64
+*.id0
+*.id1
+*.id2
+*.nam
+*.til
+*.bndb
+*.gpr
+*.rep/
+*.rzdb
+*.r2db
+*.dd32
+*.dd64
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+.vscode/
+.idea/

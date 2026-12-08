@@ -1,0 +1,127 @@
+{
+  "skill_name": "binscope-re",
+  "version": "1.0.0",
+  "description": "Trigger-accuracy evaluation dataset (12 positive queries that MUST activate binscope-re + 8 negative queries that MUST NOT activate binscope-re).",
+  "queries": [
+    {
+      "id": "pos-01",
+      "should_trigger": true,
+      "domain": "M01-Debug",
+      "query": "My Windows PE64 binary exits immediately whenever x64dbg attaches; help me locate NtQueryInformationProcess and TLS callback checks."
+    },
+    {
+      "id": "pos-02",
+      "should_trigger": true,
+      "domain": "M02-Crypto-SMT",
+      "query": "I found an AES S-box and a 16-byte XOR transform in .rdata of sample.dll — can we scan the constants and model the checksum routine in Z3?"
+    },
+    {
+      "id": "pos-03",
+      "should_trigger": true,
+      "domain": "M03-Packers",
+      "query": "This executable has a .vmp0 section with 7.89 entropy and only 4 imports from kernel32.dll. How do I trace VirtualProtect transitions to capture the OEP and rebuild the IAT?"
+    },
+    {
+      "id": "pos-04",
+      "should_trigger": true,
+      "domain": "M04-CFG-VM",
+      "query": "Ghidra decompiled sub_140018A00 into a massive switch loop driven by an OLLVM state variable with MBA expressions; how do we lift and simplify the CFG?"
+    },
+    {
+      "id": "pos-05",
+      "should_trigger": true,
+      "domain": "M05-Disasm-Integrity",
+      "query": "Linear disassembly desyncs right after an intentional UD2 instruction and a ROR13 export-table hash resolver in this stripped binary."
+    },
+    {
+      "id": "pos-06",
+      "should_trigger": true,
+      "domain": "M07-Dynamic-Emulation",
+      "query": "Write a Frida Interceptor.attach script to trace BCryptDecrypt buffers and set up a Unicorn Engine emulation slice for this ARM64 function."
+    },
+    {
+      "id": "pos-07",
+      "should_trigger": true,
+      "domain": "M08-Game-Engine",
+      "query": "How do I extract Unity IL2CPP class descriptors from GameAssembly.dll and global-metadata.dat, or traverse Unreal GNames and GObjects safely?"
+    },
+    {
+      "id": "pos-08",
+      "should_trigger": true,
+      "domain": "M09-Mobile",
+      "query": "Inspect this Android APK's libnative.so for RegisterNatives bindings and disassemble its embedded Hermes index.android.bundle bytecode."
+    },
+    {
+      "id": "pos-09",
+      "should_trigger": true,
+      "domain": "M10-Web-WASM-Electron",
+      "query": "Unpack this Electron app.asar archive, audit preload IPC handlers, and run wasm2wat on the bundled codec.wasm module."
+    },
+    {
+      "id": "pos-10",
+      "should_trigger": true,
+      "domain": "M11-Modern-Managed",
+      "query": "Recover stripped function names from .gopclntab in this Linux Go ELF binary and inspect a frozen PyInstaller PYZ archive."
+    },
+    {
+      "id": "pos-11",
+      "should_trigger": true,
+      "domain": "M12-Firmware",
+      "query": "Extract the SquashFS filesystem from this 16 MB MIPS SPI flash dump and emulate /usr/sbin/httpd in QEMU user mode."
+    },
+    {
+      "id": "pos-12",
+      "should_trigger": true,
+      "domain": "M13-Headless-MCP",
+      "query": "Set up a Ghidra analyzeHeadless pipeline or r2pipe script to export ranked function decompilations and string xrefs into JSON."
+    },
+    {
+      "id": "neg-01",
+      "should_trigger": false,
+      "domain": "Web-Frontend",
+      "query": "Fix the CSS Grid alignment and responsive padding on my React dashboard sidebar component."
+    },
+    {
+      "id": "neg-02",
+      "should_trigger": false,
+      "domain": "Database-SQL",
+      "query": "Write a PostgreSQL migration to add a composite index on (tenant_id, created_at) and optimize this slow JOIN query."
+    },
+    {
+      "id": "neg-03",
+      "should_trigger": false,
+      "domain": "DevOps-Docker",
+      "query": "Create a multi-stage Dockerfile and GitHub Actions workflow to build and deploy a Next.js app to Cloud Run."
+    },
+    {
+      "id": "neg-04",
+      "should_trigger": false,
+      "domain": "Python-Data",
+      "query": "Use pandas to pivot this monthly sales CSV by region and plot a bar chart with matplotlib."
+    },
+    {
+      "id": "neg-05",
+      "should_trigger": false,
+      "domain": "Git-Workflow",
+      "query": "Help me resolve a git rebase conflict on feature/auth-ui and squash the last four commits cleanly."
+    },
+    {
+      "id": "neg-06",
+      "should_trigger": false,
+      "domain": "API-Backend",
+      "query": "Add FastAPI Pydantic v2 request validation and rate-limiting middleware to our /v1/invoices REST endpoint."
+    },
+    {
+      "id": "neg-07",
+      "should_trigger": false,
+      "domain": "UX-Copy",
+      "query": "Rewrite the onboarding modal copy and empty-state error messages for our SaaS billing settings page."
+    },
+    {
+      "id": "neg-08",
+      "should_trigger": false,
+      "domain": "Unit-Testing",
+      "query": "Add Vitest unit tests mocking fetch() for our TypeScript currency formatting utility."
+    }
+  ]
+}

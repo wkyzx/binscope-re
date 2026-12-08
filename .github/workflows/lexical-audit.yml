@@ -1,0 +1,27 @@
+name: Lexical & Skill Structure Audit
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Compile-check bundled Python scripts
+        run: python -m py_compile scripts/*.py
+
+      - name: Verify lexical_audit.py self-lint invariant
+        run: python scripts/lexical_audit.py scripts/lexical_audit.py --strict --summary-only
+
+      - name: Audit full skill repository structure, limits, and adapters
+        run: python scripts/lexical_audit.py . --strict --check-limits --check-adapters --summary-only

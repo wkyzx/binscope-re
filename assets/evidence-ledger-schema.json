@@ -1,0 +1,153 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://binscope-re.local/schemas/evidence-ledger-schema.json",
+  "title": "Binary Analysis Evidence Provenance Record",
+  "description": "Strict JSON Schema (draft 2020-12) for Observed, Inferred, and Unknown binary analysis provenance records.",
+  "type": "object",
+  "required": [
+    "target_sha256",
+    "evidence_id",
+    "claim_type",
+    "source_tool",
+    "address_or_location",
+    "raw_excerpt",
+    "search_boundary",
+    "confidence"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "target_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-fA-F]{64}$",
+      "description": "Lowercase or uppercase 64-hex-character SHA-256 digest of the analyzed binary or container."
+    },
+    "evidence_id": {
+      "type": "string",
+      "pattern": "^[A-Z]{2,8}-[0-9]{3,6}$",
+      "description": "Unique stable identifier for this evidence record within a report (e.g., EV-001)."
+    },
+    "claim_type": {
+      "type": "string",
+      "enum": [
+        "Observed",
+        "Inferred",
+        "Unknown"
+      ],
+      "description": "Epistemic classification: Observed (directly read from artifact/runtime), Inferred (derived from observed evidence), or Unknown (unresolved boundary)."
+    },
+    "claim": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000,
+      "description": "Optional concise human-readable statement of the claim supported by this record."
+    },
+    "source_tool": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "description": "Tool, script, or runtime engine that produced the evidence (e.g., bin_triage.py, ghidra_headless_dump.py, crypto_scan.py, frida_universal_hooks.js, z3_solver_template.py)."
+    },
+    "address_or_location": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "description": "Exact location anchor: VA (va:0x...), RVA (rva:0x...), file offset (file:0x...), section/symbol, or JSON/member path."
+    },
+    "raw_excerpt": {
+      "type": "string",
+      "maxLength": 8192,
+      "description": "Exact bounded verbatim excerpt (bytes hex, disassembly line, decompiled snippet, or JSON event) backing the claim."
+    },
+    "search_boundary": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1000,
+      "description": "Explicit scope limit, coverage caveat, or verification boundary (e.g., static-only, bounded to first 64 MB, dynamic branch not executed)."
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0.0,
+      "maximum": 1.0,
+      "description": "Calibrated confidence score in [0.0, 1.0]. Observed exact reads typically >= 0.95; Unknown entries typically 0.0."
+    },
+    "verification_status": {
+      "type": "string",
+      "enum": [
+        "Static-Only",
+        "Emulated",
+        "Z3-Proven",
+        "Runtime-Traced",
+        "Unverified"
+      ],
+      "description": "Optional verification tier achieved for this claim."
+    },
+    "related_evidence_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Z]{2,8}-[0-9]{3,6}$"
+      },
+      "uniqueItems": true,
+      "description": "Optional upstream Observed evidence IDs supporting an Inferred claim."
+    },
+    "timestamp_utc": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Optional ISO-8601 UTC timestamp when the evidence was captured."
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "claim_type": {
+            "const": "Observed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "raw_excerpt": {
+            "minLength": 1
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "EvidenceLedger": {
+      "title": "Binary Analysis Evidence Ledger Collection",
+      "type": "object",
+      "required": [
+        "schema_version",
+        "target_sha256",
+        "entries"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "type": "string",
+          "const": "1.0"
+        },
+        "target_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{64}$"
+        },
+        "target_name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "created_utc": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "entries": {
+          "type": "array",
+          "items": {
+            "$ref": "#"
+          }
+        }
+      }
+    }
+  }
+}
