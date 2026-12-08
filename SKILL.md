@@ -4,7 +4,7 @@ description: "Comprehensive binary analysis, reverse engineering, software archa
 compatibility: "Cross-platform (Windows, Linux, macOS). Bundled scripts require Python 3.9+; optional enrichment uses z3-solver, frida-tools, Ghidra/PyGhidra, or connected MCP servers (REA, GhidraMCP)."
 metadata:
   version: "1.0.0"
-  author: "idontplaydowntib"
+  author: "wkyzx"
   license: "MIT"
   modules: "13"
   scripts: "6"

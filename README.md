@@ -5,7 +5,7 @@
 [![Python 3.9+ Stdlib Core](https://img.shields.io/badge/Python-3.9%2B%20Stdlib%20Core-3776ab.svg)](scripts/)
 [![Modules: 13 RE Domains](https://img.shields.io/badge/Modules-13%20RE%20Domains-orange.svg)](references/)
 [![Cross-Model Compatible](https://img.shields.io/badge/Models-Claude%20%7C%20GPT%20%7C%20Gemini%20%7C%20Cursor-6f42c1.svg)](adapters/)
-[![Lexical & Structure Audit](https://github.com/idontplaydowntib/binscope-re/actions/workflows/lexical-audit.yml/badge.svg)](.github/workflows/lexical-audit.yml)
+[![Lexical & Structure Audit](https://github.com/wkyzx/binscope-re/actions/workflows/lexical-audit.yml/badge.svg)](.github/workflows/lexical-audit.yml)
 
 **Universal Binary Analysis, Software Archaeology & Executable Verification Agent Skill.**
 
@@ -23,13 +23,13 @@ Built on the **Three-Tier Progressive Disclosure** architecture:
 ### Agent Skills CLI (Recommended — Cross-Platform)
 
 ```bash
-npx skills add idontplaydowntib/binscope-re
+npx skills add wkyzx/binscope-re
 ```
 
 ### Windows PowerShell (`install.ps1`)
 
 ```powershell
-git clone https://github.com/idontplaydowntib/binscope-re.git
+git clone https://github.com/wkyzx/binscope-re.git
 cd binscope-re
 
 # Install to Claude Code, Antigravity, Cursor, Codex, or all
@@ -42,7 +42,7 @@ cd binscope-re
 ### macOS / Linux (`install.sh`)
 
 ```bash
-git clone https://github.com/idontplaydowntib/binscope-re.git
+git clone https://github.com/wkyzx/binscope-re.git
 cd binscope-re
 chmod +x install.sh
 
@@ -121,13 +121,13 @@ python scripts/lexical_audit.py . --strict --check-limits --check-adapters --sum
 
 | Platform | Adapter / Entrypoint | Setup Summary |
 | :--- | :--- | :--- |
-| **Claude Code** | Root [`SKILL.md`](SKILL.md) | `npx skills add idontplaydowntib/binscope-re` or `install.ps1` / `install.sh --target claude` |
+| **Claude Code** | Root [`SKILL.md`](SKILL.md) | `npx skills add wkyzx/binscope-re` or `install.ps1` / `install.sh --target claude` |
 | **Claude.ai Projects** | [`adapters/claude-project.md`](adapters/claude-project.md) | Paste Project Instructions; upload `canonical-terminology.md`, `assets/`, and 2–4 target `references/` |
 | **ChatGPT Custom GPT** | [`adapters/chatgpt-custom-gpt.md`](adapters/chatgpt-custom-gpt.md) | Paste instructions (`< 8,000` chars); upload `references/` & `scripts/` to Knowledge; enable Code Interpreter |
 | **OpenAI Codex CLI** | [`adapters/codex-agents.md`](adapters/codex-agents.md) | Install via `install.sh --target codex` or append drop-in block to `AGENTS.md` |
 | **Antigravity / Gemini** | [`adapters/antigravity-skill.md`](adapters/antigravity-skill.md) | `install.ps1 -Target antigravity`; maps directly onto `rea`, `ghidra`, `ios-mcp`, `mobile-mcp`, and `context-mode` |
 | **Cursor IDE** | [`adapters/cursor-rules.mdc`](adapters/cursor-rules.mdc) | Copy to `.cursor/rules/binscope-re.mdc` (`alwaysApply: false`, binary/RE file globs) |
-| **OpenClaw / Agent Skills** | Root [`SKILL.md`](SKILL.md) | `npx skills add idontplaydowntib/binscope-re` or `--target agents` |
+| **OpenClaw / Agent Skills** | Root [`SKILL.md`](SKILL.md) | `npx skills add wkyzx/binscope-re` or `--target agents` |
 
 ---
 
@@ -155,4 +155,4 @@ python scripts/lexical_audit.py . --strict --check-limits --check-adapters --sum
 
 ## License
 
-Released under the [MIT License](LICENSE). Copyright (c) 2026 `idontplaydowntib`.
+Released under the [MIT License](LICENSE). Copyright (c) 2026 `wkyzx`.
